@@ -1,0 +1,37 @@
+/*
+  File: 4_calculator_ops.c
+  Task: Implement Add, Sub, Mul, Div in parallel; create a separate thread to perform operations.
+        We'll use four sections so each operation runs (ideally) on its own thread.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 4_calculator_ops.c -o calc
+
+  Run:
+    OMP_NUM_THREADS=4 ./calc
+*/
+
+#include <stdio.h>
+#include <omp.h>
+
+int main(void) {
+  double a = 42.0, b = 7.0;    // Example operands
+  double add=0, sub=0, mul=0, divv=0;
+
+  #pragma omp parallel sections
+  {
+    #pragma omp section
+    { add = a + b; printf("Add by thread %d: %.2f\\n", omp_get_thread_num(), add); }
+
+    #pragma omp section
+    { sub = a - b; printf("Sub by thread %d: %.2f\\n", omp_get_thread_num(), sub); }
+
+    #pragma omp section
+    { mul = a * b; printf("Mul by thread %d: %.2f\\n", omp_get_thread_num(), mul); }
+
+    #pragma omp section
+    { divv = b != 0 ? a / b : 0.0; printf("Div by thread %d: %.2f\\n", omp_get_thread_num(), divv); }
+  }
+
+  printf("Results: add=%.2f sub=%.2f mul=%.2f div=%.2f\\n", add, sub, mul, divv);
+  return 0;
+}

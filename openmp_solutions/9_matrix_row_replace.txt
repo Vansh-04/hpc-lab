@@ -1,0 +1,75 @@
+/*
+  File: 9_matrix_row_replace.c
+  Task:
+    Read a 5x5 matrix A.
+    Produce B (5x5):
+      - Set principal diagonal of B to 0.
+      - If element is below diagonal (i > j), set B[i][j] = max value of row i of A.
+      - If element is above diagonal (i < j), set B[i][j] = min value of row i of A.
+    Parallelize and print timing for speedup/efficiency analysis.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 9_matrix_row_replace.c -o rowrep
+
+  Run (example, reads 25 numbers from stdin):
+    ./rowrep < input25.txt
+*/
+
+#include <stdio.h>
+#include <omp.h>
+#include <float.h>
+
+int main(void) {
+  const int N = 5;
+  double A[5][5];
+  double B[5][5];
+
+  // Read A from stdin
+  for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < N; ++j) {
+      if (scanf("%lf", &A[i][j]) != 1) {
+        fprintf(stderr, "Expected 25 numbers\\n");
+        return 1;
+      }
+    }
+  }
+
+  double t0 = omp_get_wtime();
+
+  // Precompute row min/max in parallel
+  double row_min[5], row_max[5];
+  #pragma omp parallel for
+  for (int i = 0; i < N; ++i) {
+    double mn = DBL_MAX, mx = -DBL_MAX;
+    for (int j = 0; j < N; ++j) {
+      if (A[i][j] < mn) mn = A[i][j];
+      if (A[i][j] > mx) mx = A[i][j];
+    }
+    row_min[i] = mn;
+    row_max[i] = mx;
+  }
+
+  // Build B
+  #pragma omp parallel for collapse(2)
+  for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < N; ++j) {
+      if (i == j)      B[i][j] = 0.0;
+      else if (i > j)  B[i][j] = row_max[i];
+      else             B[i][j] = row_min[i];
+    }
+  }
+
+  double t1 = omp_get_wtime();
+  int P = omp_get_max_threads();
+  printf("threads,%d,time_seconds,%.6f\\n", P, t1 - t0);
+
+  // Print B
+  for (int i = 0; i < N; ++i) {
+    for (int j = 0; j < N; ++j) {
+      printf("%.2f ", B[i][j]);
+    }
+    printf("\\n");
+  }
+
+  return 0;
+}

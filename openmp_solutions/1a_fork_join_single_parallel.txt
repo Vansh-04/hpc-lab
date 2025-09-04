@@ -1,0 +1,33 @@
+/*
+  File: 1a_fork_join_single_parallel.c
+  Topic: Illustrate the fork-join pattern using a single OpenMP parallel region.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 1a_fork_join_single_parallel.c -o 1a
+
+  Run:
+    OMP_NUM_THREADS=4 ./1a
+
+  Every line is commented to explain what's happening.
+*/
+
+#include <stdio.h>      // Provides printf
+#include <omp.h>        // Provides OpenMP APIs like omp_get_thread_num()
+
+int main(void) {                                        // Program entry point
+  printf("Before parallel region (serial section)\\n"); // Executed by the master thread only
+
+  // The following pragma instructs the compiler to create a parallel region.
+  // Fork: the master thread spawns a team of threads here.
+  // Join: when the block ends, all threads synchronize and only the master continues.
+  #pragma omp parallel
+  {
+    // Inside the parallel region, code is executed by each thread in the team.
+    int tid = omp_get_thread_num();                     // Get the thread ID (0..num_threads-1)
+    int nthreads = omp_get_num_threads();               // Get total threads in this region
+    printf("[parallel] Hello from thread %d of %d\\n", tid, nthreads); // Demonstrate concurrency
+  } // <-- implicit barrier here; threads join back to a single master thread
+
+  printf("After parallel region (serial section)\\n");  // Only the master thread continues
+  return 0;                                             // Exit program
+}

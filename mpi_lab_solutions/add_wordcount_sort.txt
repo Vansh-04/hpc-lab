@@ -1,0 +1,62 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Serial C program: count words in a file and sort by frequency (descending)
+
+#define MAX_WORDS 1000
+#define MAX_LEN 50
+
+typedef struct {
+    char word[MAX_LEN];
+    int count;
+} WordFreq;
+
+int main() {
+    FILE *fp = fopen("input.txt", "r");
+    if (!fp) {
+        printf("File not found!\n");
+        return 1;
+    }
+
+    WordFreq words[MAX_WORDS];
+    int total = 0;
+    char temp[MAX_LEN];
+
+    // Count word frequencies
+    while (fscanf(fp, "%s", temp) != EOF) {
+        int found = 0;
+        for (int i = 0; i < total; i++) {
+            if (strcmp(words[i].word, temp) == 0) {
+                words[i].count++;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            strcpy(words[total].word, temp);
+            words[total].count = 1;
+            total++;
+        }
+    }
+    fclose(fp);
+
+    // Sort by frequency (descending)
+    for (int i = 0; i < total - 1; i++) {
+        for (int j = i + 1; j < total; j++) {
+            if (words[j].count > words[i].count) {
+                WordFreq t = words[i];
+                words[i] = words[j];
+                words[j] = t;
+            }
+        }
+    }
+
+    // Print results
+    printf("Word frequencies (sorted):\n");
+    for (int i = 0; i < total; i++) {
+        printf("%s: %d\n", words[i].word, words[i].count);
+    }
+
+    return 0;
+}

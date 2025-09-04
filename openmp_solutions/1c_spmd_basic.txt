@@ -1,0 +1,33 @@
+/*
+  File: 1c_spmd_basic.c
+  Topic: Illustrate SPMD (Single Program, Multiple Data) using two basic OpenMP commands:
+         #pragma omp parallel   and   omp_get_thread_num()
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 1c_spmd_basic.c -o 1c
+
+  Run:
+    OMP_NUM_THREADS=4 ./1c
+*/
+
+#include <stdio.h>
+#include <omp.h>
+
+int main(void) {
+  // Each thread runs the same code (single program) but operates on different "data slice"
+  // determined by its thread ID (multiple data).
+  int N = 16;                                  // Size of the conceptual data domain
+  #pragma omp parallel
+  {
+    int tid = omp_get_thread_num();            // Identify "which worker am I?"
+    int P   = omp_get_num_threads();           // How many workers?
+    // Block distribution of indices [0..N-1] across threads
+    int start = (tid * N) / P;                 // Start index for this thread
+    int end   = ((tid + 1) * N) / P;           // End index (exclusive)
+
+    for (int i = start; i < end; ++i) {        // Each thread handles its chunk
+      printf("Thread %d handles item %d\\n", tid, i);
+    }
+  } // implicit join
+  return 0;
+}

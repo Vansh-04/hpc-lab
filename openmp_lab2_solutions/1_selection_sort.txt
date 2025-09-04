@@ -1,0 +1,43 @@
+#include <stdio.h>
+#include <omp.h>
+
+// Parallel Selection Sort using OpenMP
+// We measure time and later compute speedup/efficiency by running with different thread counts.
+
+void selection_sort(int arr[], int n) {
+    int i, j, min_idx, temp;
+    for (i = 0; i < n - 1; i++) {
+        min_idx = i;
+        // Parallelize search for the minimum element in the unsorted array
+        #pragma omp parallel for shared(min_idx)
+        for (j = i + 1; j < n; j++) {
+            // Critical section to update min_idx safely
+            #pragma omp critical
+            {
+                if (arr[j] < arr[min_idx]) {
+                    min_idx = j;
+                }
+            }
+        }
+        // Swap minimum element with first element
+        temp = arr[min_idx];
+        arr[min_idx] = arr[i];
+        arr[i] = temp;
+    }
+}
+
+int main() {
+    int n = 10;
+    int arr[10] = {29, 10, 14, 37, 13, 25, 33, 19, 7, 42};
+
+    double start = omp_get_wtime();
+    selection_sort(arr, n);
+    double end = omp_get_wtime();
+
+    printf("Sorted array: ");
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\nExecution Time: %f seconds\n", end - start);
+    return 0;
+}

@@ -1,0 +1,63 @@
+/*
+  File: 8_matvec_speedup.c
+  Task: Matrix-vector multiplication (y = A * x) with timing to analyze speedup and efficiency.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 8_matvec_speedup.c -o matvec
+
+  Run examples:
+    ./matvec 2000         # size N (matrix NxN, vector length N)
+    OMP_NUM_THREADS=4 ./matvec 3000
+
+  The program prints CSV lines you can paste into a sheet:
+    threads,N,time_seconds
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <omp.h>
+
+int main(int argc, char** argv) {
+  int N = (argc >= 2) ? atoi(argv[1]) : 1000;      // Problem size
+  double *A = (double*)malloc((size_t)N * N * sizeof(double));
+  double *x = (double*)malloc((size_t)N * sizeof(double));
+  double *y = (double*)calloc((size_t)N, sizeof(double)); // zero-initialized
+
+  if (!A || !x || !y) {
+    fprintf(stderr, "Allocation failed\\n");
+    return 1;
+  }
+
+  // Initialize A and x with simple values
+  #pragma omp parallel for
+  for (int i = 0; i < N; ++i) x[i] = 1.0;
+
+  #pragma omp parallel for
+  for (int i = 0; i < N; ++i)
+    for (int j = 0; j < N; ++j)
+      A[(size_t)i * N + j] = (i == j) ? 2.0 : 1.0;  // Dense matrix
+
+  double t0 = omp_get_wtime();
+
+  // y = A * x
+  #pragma omp parallel for
+  for (int i = 0; i < N; ++i) {
+    double sum = 0.0;
+    for (int j = 0; j < N; ++j) {
+      sum += A[(size_t)i * N + j] * x[j];
+    }
+    y[i] = sum;
+  }
+
+  double t1 = omp_get_wtime();
+  int P = omp_get_max_threads();
+  printf("threads,%d,N,%d,time_seconds,%.6f\\n", P, N, t1 - t0);
+
+  // Optional: quick check to avoid optimizing away
+  double checksum = 0.0;
+  for (int i = 0; i < N; ++i) checksum += y[i];
+  fprintf(stderr, "checksum=%.3f\\n", checksum);
+
+  free(A); free(x); free(y);
+  return 0;
+}

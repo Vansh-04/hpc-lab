@@ -1,0 +1,46 @@
+/*
+  File: 3_sum_even_odd.c
+  Task: Sum even and odd numbers in an input array using separate threads.
+        We will explicitly create 2 sections so that one thread sums evens and another sums odds.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 3_sum_even_odd.c -o sum_eo
+
+  Run:
+    ./sum_eo
+*/
+
+#include <stdio.h>
+#include <omp.h>
+
+int main(void) {
+  int A[] = {1,2,3,4,5,6,7,8,9,10};     // Example input array
+  int n = sizeof(A)/sizeof(A[0]);       // Length of array
+
+  long long sum_even = 0;               // Accumulator for even numbers
+  long long sum_odd  = 0;               // Accumulator for odd numbers
+
+  // Use parallel sections to dedicate threads to different tasks
+  #pragma omp parallel sections
+  {
+    #pragma omp section
+    {
+      for (int i = 0; i < n; ++i) {
+        if (A[i] % 2 == 0) sum_even += A[i];
+      }
+      printf("Thread %d computed sum_even = %lld\\n", omp_get_thread_num(), sum_even);
+    }
+
+    #pragma omp section
+    {
+      for (int i = 0; i < n; ++i) {
+        if (A[i] % 2 != 0) sum_odd += A[i];
+      }
+      printf("Thread %d computed sum_odd  = %lld\\n", omp_get_thread_num(), sum_odd);
+    }
+  } // implicit join
+
+  printf("Final: sum_even = %lld, sum_odd = %lld, total = %lld\\n",
+         sum_even, sum_odd, sum_even + sum_odd);
+  return 0;
+}

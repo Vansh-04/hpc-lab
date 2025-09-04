@@ -1,0 +1,40 @@
+#include <stdio.h>
+#include <omp.h>
+
+// Parallel Sequential Search using OpenMP
+// Array is divided among threads, each searches its part.
+
+int parallel_search(int arr[], int n, int target) {
+    int found_index = -1;
+
+    #pragma omp parallel for shared(found_index)
+    for (int i = 0; i < n; i++) {
+        if (arr[i] == target) {
+            #pragma omp critical
+            {
+                if (found_index == -1 || i < found_index) {
+                    found_index = i;
+                }
+            }
+        }
+    }
+    return found_index;
+}
+
+int main() {
+    int arr[10] = {5, 8, 1, 7, 3, 9, 2, 6, 4, 10};
+    int target = 7;
+    int n = 10;
+
+    double start = omp_get_wtime();
+    int idx = parallel_search(arr, n, target);
+    double end = omp_get_wtime();
+
+    if (idx != -1)
+        printf("Element %d found at index %d\n", target, idx);
+    else
+        printf("Element not found\n");
+
+    printf("Execution Time: %f seconds\n", end - start);
+    return 0;
+}

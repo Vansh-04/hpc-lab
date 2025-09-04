@@ -1,0 +1,32 @@
+#include <stdio.h>
+#include <omp.h>
+
+// Summation of integers with different scheduling strategies
+
+#define N 100
+
+int main() {
+    int arr[N];
+    for (int i = 0; i < N; i++) arr[i] = i + 1;
+    int sum;
+
+    // Static scheduling
+    sum = 0;
+    #pragma omp parallel for schedule(static) reduction(+:sum)
+    for (int i = 0; i < N; i++) sum += arr[i];
+    printf("Sum with static schedule: %d\n", sum);
+
+    // Dynamic scheduling
+    sum = 0;
+    #pragma omp parallel for schedule(dynamic) reduction(+:sum)
+    for (int i = 0; i < N; i++) sum += arr[i];
+    printf("Sum with dynamic schedule: %d\n", sum);
+
+    // Guided scheduling
+    sum = 0;
+    #pragma omp parallel for schedule(guided) reduction(+:sum)
+    for (int i = 0; i < N; i++) sum += arr[i];
+    printf("Sum with guided schedule: %d\n", sum);
+
+    return 0;
+}

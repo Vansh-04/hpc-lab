@@ -1,0 +1,25 @@
+/*
+  File: 2_pow_i_x.c
+  Task: Calculate pow(i, x) for all threads where i is an integer value and x is the thread ID.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 2_pow_i_x.c -o powix
+
+  Run:
+    OMP_NUM_THREADS=4 ./powix
+*/
+
+#include <stdio.h>
+#include <math.h>
+#include <omp.h>
+
+int main(void) {
+  int i = 3; // example integer base; change as needed or read from input
+  #pragma omp parallel
+  {
+    int x = omp_get_thread_num();              // x is the thread ID
+    double val = pow((double)i, (double)x);    // Compute i^x
+    printf("Thread %d: %d^%d = %.0f\\n", x, i, x, val);
+  }
+  return 0;
+}

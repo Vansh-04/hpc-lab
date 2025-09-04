@@ -1,0 +1,21 @@
+#include <stdio.h>
+#include <math.h>
+#include <mpi.h>
+
+// MPI program: each process computes pow(x, rank)
+// where x is a constant integer and rank is the MPI process rank
+
+int main(int argc, char *argv[]) {
+    int rank, size;
+    int x = 2; // base constant
+
+    MPI_Init(&argc, &argv);                 // Initialize MPI
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);   // Get process rank
+    MPI_Comm_size(MPI_COMM_WORLD, &size);   // Get total number of processes
+
+    double result = pow(x, rank);           // Compute power
+    printf("Process %d: %d^%d = %f\n", rank, x, rank, result);
+
+    MPI_Finalize();                         // Finalize MPI
+    return 0;
+}

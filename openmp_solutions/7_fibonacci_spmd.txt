@@ -1,0 +1,46 @@
+/*
+  File: 7_fibonacci_spmd.c
+  Task: Compute Fibonacci for A={10,13,5,6} in parallel; dedicate separate threads to items.
+        This is SPMD: each thread runs the same code on a different input.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 7_fibonacci_spmd.c -o fib
+
+  Run:
+    ./fib
+*/
+
+#include <stdio.h>
+#include <omp.h>
+
+// Iterative Fibonacci for non-negative n
+static unsigned long long fib(unsigned int n) {
+  if (n <= 1) return n;
+  unsigned long long a = 0, b = 1;
+  for (unsigned int i = 2; i <= n; ++i) {
+    unsigned long long c = a + b;
+    a = b; b = c;
+  }
+  return b;
+}
+
+int main(void) {
+  unsigned int A[] = {10, 13, 5, 6};
+  int n = sizeof(A)/sizeof(A[0]);
+  unsigned long long out[4] = {0};
+
+  // Create one thread per task if possible
+  omp_set_num_threads(n);
+
+  #pragma omp parallel for
+  for (int i = 0; i < n; ++i) {
+    out[i] = fib(A[i]);
+    printf("Thread %d -> fib(%u) = %llu\\n", omp_get_thread_num(), A[i], out[i]);
+  }
+
+  printf("Results: ");
+  for (int i = 0; i < n; ++i) printf("%llu ", out[i]);
+  printf("\\n");
+
+  return 0;
+}

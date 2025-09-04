@@ -1,0 +1,39 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+#include <mpi.h>
+
+// MPI program: toggle character of string at index = rank
+
+int main(int argc, char *argv[]) {
+    int rank, size;
+    char str[100] = "HeLLO";
+    char ch;
+
+    MPI_Init(&argc, &argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+    // Broadcast string to all processes from rank 0
+    MPI_Bcast(str, 100, MPI_CHAR, 0, MPI_COMM_WORLD);
+
+    if (rank < strlen(str)) {
+        ch = str[rank];
+        // Toggle case
+        if (isupper(ch)) ch = tolower(ch);
+        else if (islower(ch)) ch = toupper(ch);
+    }
+
+    // Gather results back to root
+    char result[100];
+    MPI_Gather(&ch, 1, MPI_CHAR, result, 1, MPI_CHAR, 0, MPI_COMM_WORLD);
+
+    if (rank == 0) {
+        result[strlen(str)] = '\0';
+        printf("Original string: %s\n", str);
+        printf("Toggled string: %s\n", result);
+    }
+
+    MPI_Finalize();
+    return 0;
+}

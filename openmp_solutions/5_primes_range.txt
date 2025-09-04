@@ -1,0 +1,47 @@
+/*
+  File: 5_primes_range.c
+  Task: Generate prime numbers in a given range using OpenMP parallel for.
+        Each thread checks primality for its assigned numbers.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 5_primes_range.c -o primes
+
+  Run:
+    ./primes 10 100
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <omp.h>
+#include <stdbool.h>
+
+static bool is_prime(long long x) {
+  if (x < 2) return false;
+  if (x % 2 == 0) return x == 2;
+  long long r = (long long)floor(sqrt((double)x));
+  for (long long d = 3; d <= r; d += 2) {
+    if (x % d == 0) return false;
+  }
+  return true;
+}
+
+int main(int argc, char** argv) {
+  long long L = 2, R = 100;
+  if (argc >= 3) { L = atoll(argv[1]); R = atoll(argv[2]); }
+
+  printf("Primes in [%lld, %lld]:\\n", L, R);
+
+  #pragma omp parallel for schedule(dynamic, 16)
+  for (long long x = L; x <= R; ++x) {
+    if (is_prime(x)) {
+      // To avoid interleaved prints, use a critical
+      #pragma omp critical
+      {
+        printf("%lld ", x);
+      }
+    }
+  }
+  printf("\\n");
+  return 0;
+}

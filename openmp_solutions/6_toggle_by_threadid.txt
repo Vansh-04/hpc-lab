@@ -1,0 +1,38 @@
+/*
+  File: 6_toggle_by_threadid.c
+  Task: Toggle the character at position == thread_id in a given string.
+        Example input: "HeLLo" -> output: "hEllO"
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 6_toggle_by_threadid.c -o toggle
+
+  Run:
+    ./toggle
+*/
+
+#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+#include <omp.h>
+
+int main(void) {
+  char s[] = "HeLLo";                    // Example string (modifiable array)
+  int n = (int)strlen(s);                // String length
+
+  // Launch up to n threads; others (if any) will do nothing
+  #pragma omp parallel
+  {
+    int tid = omp_get_thread_num();
+    if (tid < n) {
+      char c = s[tid];
+      if (isalpha((unsigned char)c)) {
+        if (isupper((unsigned char)c)) s[tid] = (char)tolower((unsigned char)c);
+        else                           s[tid] = (char)toupper((unsigned char)c);
+      }
+      printf("Thread %d toggled index %d\\n", tid, tid);
+    }
+  }
+
+  printf("Result: %s\\n", s);
+  return 0;
+}

@@ -1,0 +1,39 @@
+#include <stdio.h>
+#include <mpi.h>
+
+/*
+ Master sends a number to each slave using standard MPI_Send.
+ Each slave receives the number and prints it.
+*/
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&argc, &argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+    if (size < 2) {
+        if (rank == 0) printf("Please run with at least 2 processes\\n");
+        MPI_Finalize();
+        return 0;
+    }
+
+    int value = 123; // number to send
+
+    if (rank == 0) {
+        // Master: send to all other processes (1..size-1)
+        for (int dst = 1; dst < size; ++dst) {
+            MPI_Send(&value, 1, MPI_INT, dst, 0, MPI_COMM_WORLD);
+            printf("Master sent %d to process %d\\n", value, dst);
+        }
+    } else {
+        // Slave: receive and print
+        int recvval;
+        MPI_Recv(&recvval, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        printf("Process %d received %d from master\\n", rank, recvval);
+    }
+
+    MPI_Finalize();
+    return 0;
+}

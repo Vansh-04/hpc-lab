@@ -1,0 +1,45 @@
+/*
+  File: 11_reverse_digits.c
+  Task: Reverse the digits of each integer in a fixed array of size 9 using OpenMP.
+
+  Input array:
+    18, 523, 301, 1234, 2, 14, 108, 150, 1928
+  Output array should be:
+    81, 325, 103, 4321, 2, 41, 801, 51, 8291
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 11_reverse_digits.c -o revdigits
+
+  Run:
+    ./revdigits
+*/
+
+#include <stdio.h>
+#include <omp.h>
+
+static int reverse_digits(int x) {
+  int sign = (x < 0) ? -1 : 1;
+  if (x < 0) x = -x;
+  int y = 0;
+  while (x > 0) {
+    y = y * 10 + (x % 10);
+    x /= 10;
+  }
+  return sign * y;
+}
+
+int main(void) {
+  int A[9] = {18, 523, 301, 1234, 2, 14, 108, 150, 1928};
+  int B[9] = {0};
+  int n = 9;
+
+  #pragma omp parallel for
+  for (int i = 0; i < n; ++i) {
+    B[i] = reverse_digits(A[i]);
+    printf("Thread %d reversed A[%d]=%d -> %d\\n", omp_get_thread_num(), i, A[i], B[i]);
+  }
+
+  printf("Output: ");
+  for (int i = 0; i < n; ++i) printf("%d%s", B[i], (i+1<n)?", ":"\\n");
+  return 0;
+}

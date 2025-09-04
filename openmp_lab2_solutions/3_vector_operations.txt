@@ -1,0 +1,51 @@
+#include <stdio.h>
+#include <omp.h>
+
+// Vector addition, subtraction, multiplication using OpenMP tasks
+// Demonstrates task-level parallelism.
+
+#define N 5
+
+int main() {
+    int A[N] = {1, 2, 3, 4, 5};
+    int B[N] = {5, 4, 3, 2, 1};
+    int add[N], sub[N], mul[N];
+
+    #pragma omp parallel
+    {
+        #pragma omp single
+        {
+            // Task 1: Vector Addition
+            #pragma omp task
+            for (int i = 0; i < N; i++) {
+                add[i] = A[i] + B[i];
+            }
+
+            // Task 2: Vector Subtraction
+            #pragma omp task
+            for (int i = 0; i < N; i++) {
+                sub[i] = A[i] - B[i];
+            }
+
+            // Task 3: Vector Multiplication
+            #pragma omp task
+            for (int i = 0; i < N; i++) {
+                mul[i] = A[i] * B[i];
+            }
+        }
+    }
+
+    printf("Addition: ");
+    for (int i = 0; i < N; i++) printf("%d ", add[i]);
+    printf("\n");
+
+    printf("Subtraction: ");
+    for (int i = 0; i < N; i++) printf("%d ", sub[i]);
+    printf("\n");
+
+    printf("Multiplication: ");
+    for (int i = 0; i < N; i++) printf("%d ", mul[i]);
+    printf("\n");
+
+    return 0;
+}

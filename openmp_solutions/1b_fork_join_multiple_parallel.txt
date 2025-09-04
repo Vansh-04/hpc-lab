@@ -1,0 +1,41 @@
+/*
+  File: 1b_fork_join_multiple_parallel.c
+  Topic: Illustrate fork-join with *multiple* OpenMP parallel regions and change the number of threads two ways:
+         (A) via OMP_NUM_THREADS environment variable, and
+         (B) via omp_set_num_threads() inside code.
+
+  Compile:
+    gcc -fopenmp -O2 -std=c11 1b_fork_join_multiple_parallel.c -o 1b
+
+  Run examples:
+    OMP_NUM_THREADS=2 ./1b
+    OMP_NUM_THREADS=4 ./1b
+*/
+
+#include <stdio.h>
+#include <omp.h>
+
+int main(void) {
+  // (A) Use threads requested by OMP_NUM_THREADS (external control)
+  #pragma omp parallel
+  {
+    printf("[Region A] Thread %d of %d\\n", omp_get_thread_num(), omp_get_num_threads());
+  } // Join happens here
+
+  // (B) Change threads via API for the next region
+  omp_set_num_threads(6); // Request 6 threads (runtime may cap to available cores)
+
+  #pragma omp parallel
+  {
+    printf("[Region B] Thread %d of %d\\n", omp_get_thread_num(), omp_get_num_threads());
+  } // Join happens here
+
+  // (B2) Another change to demonstrate flexibility
+  omp_set_num_threads(3);
+  #pragma omp parallel
+  {
+    printf("[Region C] Thread %d of %d\\n", omp_get_thread_num(), omp_get_num_threads());
+  }
+
+  return 0;
+}
